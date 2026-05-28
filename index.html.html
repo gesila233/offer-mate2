@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Offer Mate | AI 求职小助手 🌸</title>
+<!-- Tailwind CSS -->
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.js"></script>
+<!-- Iconify -->
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+<!-- ECharts -->
+<script src="https://modao.cc/agent-py/static/source/js/echarts.min.js"></script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+
+        :root {
+            --primary-pink: #FFB5C2;
+            --secondary-blue: #B5D8EB;
+            --accent-purple: #C5A3FF;
+            --mint-green: #B5E6C3;
+            --bg-cream: #FFF5F7;
+            --text-main: #4A4A6A;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-main);
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .chiikawa-font {
+            font-family: 'ZCOOL KuaiLe', cursive;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(255, 181, 194, 0.2);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-pink);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .bouncy {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bouncy:hover {
+            transform: scale(1.02) translateY(-4px);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: var(--bg-cream);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--primary-pink);
+            border-radius: 10px;
+        }
+
+        /* 页面切换动画 */
+        .page-fade-enter {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-tag {
+            padding: 2px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* 模拟打字机效果 */
+        .typing::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- 顶部导航栏 -->
+<nav class="sticky top-0 z-50 px-8 py-4 flex items-center justify-between glass-card mb-6 mx-4 mt-4 rounded-3xl">
+<div class="flex items-center gap-3 cursor-pointer" onclick="switchPage('dashboard')">
+<div class="w-12 h-12 bg-[#FFB5C2] rounded-2xl flex items-center justify-center shadow-lg">
+<iconify-icon class="text-3xl" icon="fluent-emoji:rabbit-face"></iconify-icon>
+</div>
+<div>
+<h1 class="text-2xl font-bold chiikawa-font tracking-wider text-[#FFB5C2]">Offer Mate</h1>
+<p class="text-xs opacity-60">AI 职场探险伙伴 🐾</p>
+</div>
+</div>
+<div class="hidden lg:flex items-center gap-1">
+<button class="nav-item px-4 py-2 rounded-2xl font-medium bouncy flex items-center gap-2" id="nav-dashboard" onclick="switchPage('dashboard')">
+<iconify-icon icon="fluent-emoji:house"></iconify-icon>首页
+            </button>
+<button class="nav-item px-4 py-2 rounded-2xl font-medium bouncy flex items-center gap-2" id="nav-recommend" onclick="switchPage('recommend')">
+<iconify-icon icon="fluent-emoji:magnifying-glass-tilted-left"></iconify-icon>岗位推荐
+            </button>
+<button class="nav-item px-4 py-2 rounded-2xl font-medium bouncy flex items-center gap-2" id="nav-jd-analysis" onclick="switchPage('jd-analysis')">
+<iconify-icon icon="fluent-emoji:scroll"></iconify-icon>JD解析
+            </button>
+<button class="nav-item px-4 py-2 rounded-2xl font-medium bouncy flex items-center gap-2" id="nav-resume" onclick="switchPage('resume')">
+<iconify-icon icon="fluent-emoji:memo"></iconify-icon>简历优化
+            </button>
+<button class="nav-item px-4 py-2 rounded-2xl font-medium bouncy flex items-center gap-2" id="nav-interview" onclick="switchPage('interview')">
+<iconify-icon icon="fluent-emoji:speaking-head"></iconify-icon>模拟面试
+            </button>
+<button class="nav-item px-4 py-2 rounded-2xl font-medium bouncy flex items-center gap-2 active" id="nav-review" onclick="switchPage('review')">
+<iconify-icon icon="fluent-emoji:chart-increasing"></iconify-icon>面试复盘
+            </button>
+<button class="nav-item px-4 py-2 rounded-2xl font-medium bouncy flex items-center gap-2" id="nav-tracking" onclick="switchPage('tracking')">
+<iconify-icon icon="fluent-emoji:briefcase"></iconify-icon>投递管理
+            </button>
+<button class="nav-item px-3 py-2 rounded-2xl font-medium bouncy flex items-center gap-1 text-sm" id="nav-living-cost" onclick="switchPage('living-cost')">
+<iconify-icon icon="fluent-emoji:money-bag"></iconify-icon>生活成本
+            </button>
+<button class="nav-item px-3 py-2 rounded-2xl font-medium bouncy flex items-center gap-1 text-sm" id="nav-ancient-forum" onclick="switchPage('ancient-forum')">
+<iconify-icon icon="fluent-emoji:scroll"></iconify-icon>古人论坛
+            </button>
+<button class="nav-item px-3 py-2 rounded-2xl font-medium bouncy flex items-center gap-1 text-sm" id="nav-income" onclick="switchPage('income')">
+<iconify-icon icon="fluent-emoji:rainbow"></iconify-icon>多元收入
+            </button>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<iconify-icon class="text-2xl cursor-pointer hover:shake" icon="fluent-emoji:bell"></iconify-icon>
+<span class="absolute -top-1 -right-1 w-4 h-4 bg-red-400 rounded-full border-2 border-white text-[10px] text-white flex items-center justify-center">3</span>
+</div>
+<div class="flex items-center gap-2 bg-white/50 px-3 py-1.5 rounded-2xl border border-pink-100">
+<img alt="User Avatar" class="w-8 h-8 rounded-full border-2 border-[#FFB5C2]" src="https://modao.cc/agent-py/media/user_assets/2026-05-28/c4f70f2d8eca44e991620bd11297855e.png"/>
+<span class="font-medium text-sm">小八 🐱</span>
+</div>
+</div>
+</nav>
+<!-- 主要内容区域 -->
+<main class="flex-grow px-8 pb-12 overflow-y-auto custom-scrollbar">
+<!-- 页面 1: 首页 / Dashboard -->
+<section class="page-content space-y-8 hidden" id="page-dashboard">
+<!-- 欢迎 Banner -->
+<div class="relative overflow-hidden rounded-[40px] bg-gradient-to-r from-[#FFB5C2] to-[#C5A3FF] p-10 text-white shadow-xl">
+<div class="relative z-10 max-w-2xl">
+<h2 class="text-4xl font-bold chiikawa-font mb-4">嘿！今天也是元气满满的求职日 🌟</h2>
+<p class="text-lg opacity-90 mb-6">别担心，Offer Mate 会陪你走过从岗位探索到拿到 Offer 的每一小步。加油，你是最棒的小可爱！🐾</p>
+<div class="flex gap-4">
+<button class="bg-white text-[#FFB5C2] px-8 py-3 rounded-2xl font-bold bouncy shadow-lg" onclick="switchPage('recommend')">开始探索岗位</button>
+<button class="bg-white/20 backdrop-blur-md text-white px-8 py-3 rounded-2xl font-bold bouncy border border-white/30">查看我的进度</button>
+</div>
+</div>
+<div class="absolute right-10 bottom-0 opacity-40">
+<iconify-icon class="text-[200px]" icon="fluent-emoji:bear"></iconify-icon>
+</div>
+</div>
+<!-- 数据概览 -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- 进度环形图 -->
+<div class="glass-card p-8 rounded-[32px] flex flex-col items-center">
+<h3 class="text-xl font-bold mb-4 self-start flex items-center gap-2 text-[#4A4A6A]">
+<iconify-icon class="text-2xl" icon="fluent-emoji:glowing-star"></iconify-icon> 求职闭环进度
+                    </h3>
+<div _echarts_instance_="ec_1779972974529" class="w-full h-64" id="progress-chart" style="user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0);"><div style="position: relative; width: 100px; height: 256px; padding: 0px; margin: 0px; border-width: 0px;"><canvas data-zr-dom-id="zr_0" height="384" style="position: absolute; left: 0px; top: 0px; width: 100px; height: 256px; user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); padding: 0px; margin: 0px; border-width: 0px;" width="150"></canvas></div></div>
+<p class="text-sm text-center opacity-70 mt-4 italic">“完成复盘后，我们就离 Offer 又近了一点点哦！”</p>
+</div>
+<!-- 快速入口 -->
+<div class="lg:col-span-2 grid grid-cols-2 gap-6">
+<div class="glass-card p-6 rounded-[32px] bouncy cursor-pointer border-b-4 border-pink-200" onclick="switchPage('recommend')">
+<div class="w-14 h-14 bg-pink-100 rounded-2xl flex items-center justify-center mb-4">
+<iconify-icon class="text-3xl" icon="fluent-emoji:cat-face"></iconify-icon>
+</div>
+<h4 class="text-lg font-bold mb-2">岗位推荐</h4>
+<p class="text-sm opacity-60">根据你的超能力，寻找最适合你的舞台 🎭</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] bouncy cursor-pointer border-b-4 border-blue-200" onclick="switchPage('jd-analysis')">
+<div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mb-4">
+<iconify-icon class="text-3xl" icon="fluent-emoji:rabbit-face"></iconify-icon>
+</div>
+<h4 class="text-lg font-bold mb-2">JD 解析</h4>
+<p class="text-sm opacity-60">一眼看穿面试官的小心思，抓住核心关键词 🔍</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] bouncy cursor-pointer border-b-4 border-purple-200" onclick="switchPage('resume')">
+<div class="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center mb-4">
+<iconify-icon class="text-3xl" icon="fluent-emoji:dog-face"></iconify-icon>
+</div>
+<h4 class="text-lg font-bold mb-2">简历优化</h4>
+<p class="text-sm opacity-60">让你的简历闪闪发光，像 Chiikawa 一样讨人喜欢 ✨</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] bouncy cursor-pointer border-b-4 border-green-200" onclick="switchPage('interview')">
+<div class="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center mb-4">
+<iconify-icon class="text-3xl" icon="fluent-emoji:panda"></iconify-icon>
+</div>
+<h4 class="text-lg font-bold mb-2">模拟面试</h4>
+<p class="text-sm opacity-60">AI 陪练不紧张，练习 100 遍就是面试王 👑</p>
+</div>
+</div>
+</div>
+<!-- 求职路径图 -->
+<div class="glass-card p-8 rounded-[32px]">
+<h3 class="text-xl font-bold mb-8 flex items-center gap-2 text-[#4A4A6A]">
+<iconify-icon class="text-2xl" icon="fluent-emoji:paw-prints"></iconify-icon> 我的求职小足迹
+                </h3>
+<div class="flex flex-wrap justify-between items-center gap-4 relative">
+<div class="absolute top-1/2 left-0 w-full h-1 bg-pink-100 -z-10 hidden md:block"></div>
+<div class="flex flex-col items-center gap-3">
+<div class="w-16 h-16 rounded-full bg-white border-4 border-[#FFB5C2] flex items-center justify-center shadow-md">
+<iconify-icon class="text-2xl" icon="fluent-emoji:magnifying-glass-tilted-right"></iconify-icon>
+</div>
+<span class="text-sm font-bold">岗位探索</span>
+<span class="text-[10px] bg-green-100 text-green-600 px-2 py-0.5 rounded-full">已完成</span>
+</div>
+<iconify-icon class="text-pink-200 md:block hidden" icon="fluent-emoji:right-arrow"></iconify-icon>
+<div class="flex flex-col items-center gap-3">
+<div class="w-16 h-16 rounded-full bg-white border-4 border-[#B5D8EB] flex items-center justify-center shadow-md">
+<iconify-icon class="text-2xl" icon="fluent-emoji:scroll"></iconify-icon>
+</div>
+<span class="text-sm font-bold">JD解析</span>
+<span class="text-[10px] bg-green-100 text-green-600 px-2 py-0.5 rounded-full">已完成</span>
+</div>
+<iconify-icon class="text-pink-200 md:block hidden" icon="fluent-emoji:right-arrow"></iconify-icon>
+<div class="flex flex-col items-center gap-3">
+<div class="w-16 h-16 rounded-full bg-white border-4 border-[#C5A3FF] flex items-center justify-center shadow-md">
+<iconify-icon class="text-2xl text-purple-400" icon="fluent-emoji:memo"></iconify-icon>
+</div>
+<span class="text-sm font-bold">简历优化</span>
+<span class="text-[10px] bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded-full">进行中</span>
+</div>
+<iconify-icon class="text-pink-200 md:block hidden" icon="fluent-emoji:right-arrow"></iconify-icon>
+<div class="flex flex-col items-center gap-3 grayscale">
+<div class="w-16 h-16 rounded-full bg-white border-4 border-gray-100 flex items-center justify-center shadow-md">
+<iconify-icon class="text-2xl" icon="fluent-emoji:speaking-head"></iconify-icon>
+</div>
+<span class="text-sm font-bold opacity-40">模拟面试</span>
+</div>
+<iconify-icon class="text-pink-200 md:block hidden" icon="fluent-emoji:right-arrow"></iconify-icon>
+<div class="flex flex-col items-center gap-3 grayscale">
+<div class="w-16 h-16 rounded-full bg-white border-4 border-gray-100 flex items-center justify-center shadow-md">
+<iconify-icon class="text-2xl" icon="fluent-emoji:briefcase"></iconify-icon>
+</div>
+<span class="text-sm font-bold opacity-40">拿到Offer</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 2: 岗位推荐 -->
+<section class="page-content hidden space-y-8" id="page-recommend">
+<div class="flex flex-col lg:flex-row gap-8">
+<!-- 筛选区 -->
+<div class="w-full lg:w-1/4 space-y-6">
+<div class="glass-card p-6 rounded-[32px]">
+<h3 class="font-bold mb-4 flex items-center gap-2">
+<iconify-icon icon="fluent-emoji:filter"></iconify-icon> 探险过滤器
+                        </h3>
+<div class="space-y-4">
+<div>
+<label class="text-xs opacity-60 mb-1 block">目标城市 🏙️</label>
+<select class="w-full p-3 rounded-2xl border-2 border-pink-50 focus:border-pink-200 outline-none bg-white/50">
+<option>北京</option>
+<option>上海</option>
+<option>深圳</option>
+<option>杭州</option>
+</select>
+</div>
+<div>
+<label class="text-xs opacity-60 mb-1 block">岗位类型 💼</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 focus:border-pink-200 outline-none bg-white/50" placeholder="例如：前端开发" type="text"/>
+</div>
+<div>
+<label class="text-xs opacity-60 mb-1 block">工作强度接受度 ☕</label>
+<div class="flex gap-2">
+<button class="flex-1 py-2 rounded-xl border-2 border-pink-200 bg-pink-50 text-xs font-bold">955</button>
+<button class="flex-1 py-2 rounded-xl border-2 border-gray-100 text-xs">965</button>
+<button class="flex-1 py-2 rounded-xl border-2 border-gray-100 text-xs">不限</button>
+</div>
+</div>
+<button class="w-full bg-[#FFB5C2] text-white py-3 rounded-2xl font-bold bouncy mt-4">开始魔法搜索</button>
+</div>
+</div>
+<!-- 7天行动清单 -->
+<div class="glass-card p-6 rounded-[32px] bg-gradient-to-b from-blue-50 to-white">
+<h3 class="font-bold mb-4 flex items-center gap-2 text-blue-500">
+<iconify-icon icon="fluent-emoji:calendar"></iconify-icon> 7天行动清单
+                        </h3>
+<ul class="space-y-4">
+<li class="flex gap-3">
+<iconify-icon class="text-green-400 mt-1" icon="fluent-emoji:check-mark-button"></iconify-icon>
+<div>
+<p class="text-sm font-bold">Day 1: 确定方向</p>
+<p class="text-[10px] opacity-60">完成 3 个岗位的深度调研</p>
+</div>
+</li>
+<li class="flex gap-3">
+<iconify-icon class="text-green-400 mt-1" icon="fluent-emoji:check-mark-button"></iconify-icon>
+<div>
+<p class="text-sm font-bold">Day 2: 简历初稿</p>
+<p class="text-[10px] opacity-60">使用 Offer Mate 优化简历</p>
+</div>
+</li>
+<li class="flex gap-3">
+<iconify-icon class="text-blue-400 mt-1" icon="fluent-emoji:radio-button"></iconify-icon>
+<div>
+<p class="text-sm font-bold text-blue-600">Day 3: 投递尝试</p>
+<p class="text-[10px] opacity-60">投递前 5 个心仪公司</p>
+</div>
+</li>
+<li class="flex gap-3 opacity-40">
+<iconify-icon class="mt-1" icon="fluent-emoji:radio-button"></iconify-icon>
+<p class="text-sm">Day 4: 模拟面试</p>
+</li>
+</ul>
+</div>
+</div>
+<!-- 岗位列表 -->
+<div class="w-full lg:w-3/4 space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="job-list-container">
+<!-- 岗位卡片 1 -->
+<div class="glass-card p-6 rounded-[32px] bouncy relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-24 h-24 bg-pink-100 rounded-bl-[100px] -mr-8 -mt-8 transition-all group-hover:w-32 group-hover:h-32"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div>
+<h4 class="text-xl font-bold">前端开发工程师</h4>
+<p class="text-sm text-blue-400 font-medium">字节跳动 · 商业化</p>
+</div>
+<span class="bg-pink-100 text-[#FFB5C2] text-xs font-bold px-3 py-1 rounded-full">高匹配度</span>
+</div>
+<div class="flex flex-wrap gap-2 mb-4">
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">React</span>
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">TypeScript</span>
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">工程化</span>
+</div>
+<div class="space-y-2 mb-6 text-sm opacity-70">
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:star"></iconify-icon> 核心职责：负责营销中台开发</p>
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:warning"></iconify-icon> 面试难点：性能优化、复杂组件设计</p>
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:seedling"></iconify-icon> 岗位成熟度：非常成熟，导师制完善</p>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-pink-50 text-[#FFB5C2] py-2.5 rounded-xl font-bold text-sm">查看详情</button>
+<button class="flex-1 bg-[#FFB5C2] text-white py-2.5 rounded-xl font-bold text-sm" onclick="switchPage('jd-analysis')">开始准备</button>
+</div>
+</div>
+<!-- 岗位卡片 2 -->
+<div class="glass-card p-6 rounded-[32px] bouncy relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-24 h-24 bg-blue-100 rounded-bl-[100px] -mr-8 -mt-8"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div>
+<h4 class="text-xl font-bold">产品经理（AI方向）</h4>
+<p class="text-sm text-blue-400 font-medium">百度 · 文心一言</p>
+</div>
+<span class="bg-blue-100 text-blue-400 text-xs font-bold px-3 py-1 rounded-full">热门岗位</span>
+</div>
+<div class="flex flex-wrap gap-2 mb-4">
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">LLM</span>
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">Prompt</span>
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">C端</span>
+</div>
+<div class="space-y-2 mb-6 text-sm opacity-70">
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:star"></iconify-icon> 核心职责：探索 AI 交互新形态</p>
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:warning"></iconify-icon> 面试难点：产品逻辑、AI 认知</p>
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:seedling"></iconify-icon> 岗位成熟度：快速成长期</p>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-blue-50 text-blue-400 py-2.5 rounded-xl font-bold text-sm">查看详情</button>
+<button class="flex-1 bg-[#B5D8EB] text-white py-2.5 rounded-xl font-bold text-sm" onclick="switchPage('jd-analysis')">开始准备</button>
+</div>
+</div>
+<!-- 岗位卡片 3 -->
+<div class="glass-card p-6 rounded-[32px] bouncy relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-24 h-24 bg-green-100 rounded-bl-[100px] -mr-8 -mt-8"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div>
+<h4 class="text-xl font-bold">UI 设计师</h4>
+<p class="text-sm text-blue-400 font-medium">小红书 · 社区部</p>
+</div>
+<span class="bg-green-100 text-green-600 text-xs font-bold px-3 py-1 rounded-full">推荐</span>
+</div>
+<div class="flex flex-wrap gap-2 mb-4">
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">Figma</span>
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">插画</span>
+<span class="px-2 py-1 bg-gray-50 text-[10px] rounded-lg">动效</span>
+</div>
+<div class="space-y-2 mb-6 text-sm opacity-70">
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:star"></iconify-icon> 核心职责：负责社区 UI 规范迭代</p>
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:warning"></iconify-icon> 面试难点：作品集深度、审美认知</p>
+<p class="flex items-center gap-2"><iconify-icon icon="fluent-emoji:seedling"></iconify-icon> 岗位成熟度：非常成熟</p>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-green-50 text-green-600 py-2.5 rounded-xl font-bold text-sm">查看详情</button>
+<button class="flex-1 bg-[#B5E6C3] text-white py-2.5 rounded-xl font-bold text-sm" onclick="switchPage('jd-analysis')">开始准备</button>
+</div>
+</div>
+<!-- 更多卡片占位 -->
+<div class="glass-card p-6 rounded-[32px] bouncy border-2 border-dashed border-pink-100 flex flex-col items-center justify-center text-pink-200 py-12">
+<iconify-icon class="text-5xl mb-4" icon="fluent-emoji:sparkles"></iconify-icon>
+<p class="font-bold">更多岗位正在加载中...</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 3: JD 解析 -->
+<section class="page-content space-y-8 hidden" id="page-jd-analysis">
+<div class="max-w-4xl mx-auto space-y-8">
+<!-- 输入区 -->
+<div class="glass-card p-8 rounded-[40px]">
+<h3 class="text-2xl font-bold chiikawa-font mb-6 flex items-center gap-3">
+<iconify-icon class="text-3xl" icon="fluent-emoji:scroll"></iconify-icon> 粘贴你想投递的 JD 📜
+                    </h3>
+<textarea class="w-full h-48 p-6 rounded-3xl border-2 border-pink-50 focus:border-pink-200 outline-none bg-white/50 text-sm resize-none" placeholder="在这里粘贴岗位描述，我会帮你找到隐藏的通关密码..."></textarea>
+<div class="flex justify-end mt-6">
+<button class="bg-[#FFB5C2] text-white px-10 py-4 rounded-2xl font-bold bouncy flex items-center gap-2 shadow-lg shadow-pink-100">
+<iconify-icon icon="fluent-emoji:magic-wand"></iconify-icon> 一键开启魔法解析
+                        </button>
+</div>
+</div>
+<!-- 解析结果 -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- 匹配度 -->
+<div class="glass-card p-8 rounded-[40px] flex flex-col items-center justify-center text-center">
+<h4 class="font-bold mb-6">简历匹配度 🌟</h4>
+<div class="relative w-40 h-40 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90">
+<circle cx="80" cy="80" fill="none" r="70" stroke="#FFF5F7" stroke-width="12"></circle>
+<circle cx="80" cy="80" fill="none" r="70" stroke="#FFB5C2" stroke-dasharray="440" stroke-dashoffset="88" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-4xl font-bold text-[#FFB5C2]">82%</span>
+<span class="text-[10px] opacity-40">还不错哦！</span>
+</div>
+</div>
+<p class="text-xs mt-6 opacity-60">“稍微修改一下简历，匹配度能到 95% 呢！”</p>
+</div>
+<!-- 关键词提取 -->
+<div class="md:col-span-2 glass-card p-8 rounded-[40px]">
+<h4 class="font-bold mb-6 flex items-center gap-2">
+<iconify-icon class="text-pink-400" icon="fluent-emoji:label"></iconify-icon> 核心关键词提取
+                        </h4>
+<div class="flex flex-wrap gap-3">
+<span class="px-4 py-2 bg-pink-100 text-[#FFB5C2] rounded-2xl font-bold text-sm">React Hook</span>
+<span class="px-4 py-2 bg-blue-100 text-blue-400 rounded-2xl font-bold text-sm">大厂实习背景</span>
+<span class="px-4 py-2 bg-purple-100 text-purple-400 rounded-2xl font-bold text-sm">工程化思维</span>
+<span class="px-4 py-2 bg-green-100 text-green-400 rounded-2xl font-bold text-sm">跨团队沟通</span>
+<span class="px-4 py-2 bg-yellow-100 text-yellow-500 rounded-2xl font-bold text-sm">极致性能优化</span>
+<span class="px-4 py-2 bg-pink-50 text-[#FFB5C2] border border-pink-100 rounded-2xl font-bold text-sm">TypeScript</span>
+</div>
+<div class="mt-8">
+<h5 class="text-sm font-bold mb-4">能力映射分析：</h5>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<span class="text-xs w-20">技术广度</span>
+<div class="flex-grow h-2 bg-gray-100 rounded-full overflow-hidden">
+<div class="w-[90%] h-full bg-pink-300"></div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-xs w-20">业务理解</span>
+<div class="flex-grow h-2 bg-gray-100 rounded-full overflow-hidden">
+<div class="w-[60%] h-full bg-blue-300"></div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-xs w-20">软技能</span>
+<div class="flex-grow h-2 bg-gray-100 rounded-full overflow-hidden">
+<div class="w-[75%] h-full bg-purple-300"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 投递建议 -->
+<div class="glass-card p-8 rounded-[40px] border-l-8 border-[#FFB5C2]">
+<h4 class="font-bold mb-6 flex items-center gap-2 text-xl">
+<iconify-icon class="text-2xl" icon="fluent-emoji:memo"></iconify-icon> 简历改动建议清单 📝
+                    </h4>
+<div class="space-y-4">
+<div class="flex items-start gap-4 p-4 bg-pink-50 rounded-3xl">
+<iconify-icon class="text-2xl text-yellow-500" icon="fluent-emoji:light-bulb"></iconify-icon>
+<div>
+<p class="font-bold text-sm">强化 React 性能优化经验</p>
+<p class="text-xs opacity-60">JD 中多次提到“极致体验”，建议在项目中增加关于虚拟列表或渲染优化的具体数据。</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-4 bg-white/50 rounded-3xl border border-gray-100">
+<iconify-icon class="text-2xl text-pink-400" icon="fluent-emoji:wrapped-gift"></iconify-icon>
+<div>
+<p class="font-bold text-sm">增加 TypeScript 深度案例</p>
+<p class="text-xs opacity-60">体现你对泛型、高级类型的理解，而不仅仅是基础使用。</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-4 bg-white/50 rounded-3xl border border-gray-100">
+<iconify-icon class="text-2xl text-blue-400" icon="fluent-emoji:rocket"></iconify-icon>
+<div>
+<p class="font-bold text-sm">突出大厂实习的协作流程</p>
+<p class="text-xs opacity-60">描写你是如何参与 Code Review 和技术评审的。</p>
+</div>
+</div>
+</div>
+<div class="mt-8 flex justify-center">
+<button class="bg-[#FFB5C2] text-white px-10 py-3 rounded-2xl font-bold bouncy" onclick="switchPage('resume')">去优化我的简历 🐾</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 4: 简历优化 -->
+<section class="page-content hidden space-y-8" id="page-resume">
+<div class="flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto">
+<!-- 左侧: 编辑区 -->
+<div class="w-full lg:w-3/5 glass-card p-8 rounded-[40px] space-y-8">
+<div class="flex justify-between items-center">
+<h3 class="text-2xl font-bold chiikawa-font flex items-center gap-3">
+<iconify-icon class="text-3xl text-pink-400" icon="fluent-emoji:clipboard"></iconify-icon> 我的简历草稿 🐾
+                        </h3>
+<button class="text-pink-400 text-sm font-bold flex items-center gap-1">
+<iconify-icon icon="fluent-emoji:down-arrow"></iconify-icon> 导出 PDF
+                        </button>
+</div>
+<div class="space-y-6">
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="text-xs font-bold mb-2 block ml-2">姓名</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 outline-none bg-white/50" type="text" value="张小八"/>
+</div>
+<div>
+<label class="text-xs font-bold mb-2 block ml-2">求职意向</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 outline-none bg-white/50" type="text" value="前端开发工程师"/>
+</div>
+</div>
+<div>
+<label class="text-xs font-bold mb-2 block ml-2">教育背景</label>
+<textarea class="w-full h-24 p-4 rounded-2xl border-2 border-pink-50 outline-none bg-white/50 text-sm">某某大学 · 计算机科学与技术 · 本科 (2022-2026)</textarea>
+</div>
+<div>
+<label class="text-xs font-bold mb-2 block ml-2">实习经历</label>
+<div class="p-4 rounded-3xl bg-pink-50/30 border-2 border-dashed border-pink-200 mb-4">
+<div class="flex justify-between mb-2">
+<span class="font-bold text-sm">字节跳动 · 前端开发实习生</span>
+<span class="text-xs opacity-40">2024.03 - 至今</span>
+</div>
+<textarea class="w-full h-32 p-3 rounded-xl border-none outline-none bg-transparent text-sm">1. 负责某营销活动的 H5 页面开发，使用 React + Tailwind CSS。
+2. 优化了页面的加载速度，首屏时间从 2s 降低到 1.2s。
+3. 协助导师完成组件库的维护工作。</textarea>
+</div>
+<button class="w-full py-3 rounded-2xl border-2 border-dashed border-gray-200 text-gray-400 text-sm flex items-center justify-center gap-2">
+<iconify-icon icon="fluent-emoji:plus"></iconify-icon> 添加一段经历
+                            </button>
+</div>
+</div>
+</div>
+<!-- 右侧: AI 优化建议 -->
+<div class="w-full lg:w-2/5 space-y-6">
+<div class="glass-card p-8 rounded-[40px] bg-gradient-to-br from-purple-50 to-white sticky top-24">
+<div class="flex items-center gap-4 mb-8">
+<div class="w-16 h-16 bg-white rounded-3xl shadow-lg flex items-center justify-center">
+<iconify-icon class="text-3xl text-purple-400" icon="fluent-emoji:sparkles"></iconify-icon>
+</div>
+<div>
+<h4 class="font-bold text-lg">AI 优化助手</h4>
+<p class="text-xs opacity-50">正在扫描你的简历亮点...</p>
+</div>
+</div>
+<div class="space-y-6">
+<div class="p-4 bg-white rounded-3xl shadow-sm border border-purple-100 relative bouncy">
+<div class="absolute -top-3 -right-2 w-8 h-8 bg-purple-400 rounded-full flex items-center justify-center text-white text-xs">1</div>
+<p class="text-xs font-bold mb-2 flex items-center gap-2">
+<iconify-icon icon="fluent-emoji:light-bulb"></iconify-icon> 动词强化建议
+                                </p>
+<p class="text-xs opacity-70 leading-relaxed">“负责”太普通啦！建议改为“主导”或“驱动”，并增加量化数据。例如：“主导 H5 页面重构，使首屏性能提升 40%”。</p>
+<button class="mt-3 text-[10px] text-purple-400 font-bold border border-purple-100 px-3 py-1 rounded-full hover:bg-purple-50 transition-colors">一键应用修改</button>
+</div>
+<div class="p-4 bg-white rounded-3xl shadow-sm border border-pink-100 relative bouncy">
+<div class="absolute -top-3 -right-2 w-8 h-8 bg-pink-400 rounded-full flex items-center justify-center text-white text-xs">2</div>
+<p class="text-xs font-bold mb-2 flex items-center gap-2">
+<iconify-icon icon="fluent-emoji:hammer-and-wrench"></iconify-icon> 技能标签补全
+                                </p>
+<p class="text-xs opacity-70 leading-relaxed">检测到你提到了 React，但没有提到 Webpack 或 Vite。建议增加工程化相关的技术栈说明。</p>
+<button class="mt-3 text-[10px] text-pink-400 font-bold border border-pink-100 px-3 py-1 rounded-full hover:bg-pink-50 transition-colors">一键应用修改</button>
+</div>
+<div class="p-4 bg-white rounded-3xl shadow-sm border border-blue-100 relative bouncy">
+<div class="absolute -top-3 -right-2 w-8 h-8 bg-blue-400 rounded-full flex items-center justify-center text-white text-xs">3</div>
+<p class="text-xs font-bold mb-2 flex items-center gap-2">
+<iconify-icon icon="fluent-emoji:star"></iconify-icon> 亮点挖掘
+                                </p>
+<p class="text-xs opacity-70 leading-relaxed">“优化加载速度”是一个很好的点！建议补充具体的优化手段（如：代码分割、图片懒加载、CDN 应用等）。</p>
+<button class="mt-3 text-[10px] text-blue-400 font-bold border border-blue-100 px-3 py-1 rounded-full hover:bg-blue-50 transition-colors">一键应用修改</button>
+</div>
+</div>
+<button class="w-full bg-[#C5A3FF] text-white py-4 rounded-3xl font-bold bouncy mt-10 shadow-lg shadow-purple-100 flex items-center justify-center gap-2">
+<iconify-icon class="text-xl" icon="fluent-emoji:magic-wand"></iconify-icon> 开启超级一键优化
+                        </button>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 5: 模拟面试 -->
+<section class="page-content space-y-8 hidden" id="page-interview">
+<div class="max-w-5xl mx-auto flex flex-col lg:flex-row gap-8 h-[700px]">
+<!-- 左侧: 对话区 -->
+<div class="flex-grow glass-card rounded-[40px] flex flex-col overflow-hidden">
+<!-- 聊天头部 -->
+<div class="p-6 border-b border-pink-50 flex items-center justify-between bg-white/50">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-pink-100 rounded-2xl flex items-center justify-center">
+<iconify-icon class="text-3xl" icon="fluent-emoji:rabbit-face"></iconify-icon>
+</div>
+<div>
+<h4 class="font-bold">面试官：兔兔 🐰</h4>
+<p class="text-[10px] text-green-500 flex items-center gap-1">
+<span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> 正在面试中...
+                                </p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="bg-gray-100 text-gray-500 px-4 py-2 rounded-xl text-xs font-bold">结束面试</button>
+<button class="bg-pink-400 text-white px-4 py-2 rounded-xl text-xs font-bold">录音中 🎙️</button>
+</div>
+</div>
+<!-- 消息列表 -->
+<div class="flex-grow p-8 overflow-y-auto space-y-6 custom-scrollbar bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-opacity-5">
+<!-- AI 消息 -->
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 bg-pink-100 rounded-xl flex-shrink-0 flex items-center justify-center">
+<iconify-icon icon="fluent-emoji:rabbit-face"></iconify-icon>
+</div>
+<div class="bg-white p-4 rounded-3xl rounded-tl-none shadow-sm border border-pink-50 max-w-[80%]">
+<p class="text-sm">你好！我是今天的面试官兔兔。我看你的简历上提到了在字节跳动实习期间负责过 H5 页面的性能优化，能详细讲讲你都做了哪些具体的工作吗？🐾</p>
+</div>
+</div>
+<!-- 用户消息 -->
+<div class="flex items-start gap-4 flex-row-reverse">
+<div class="w-10 h-10 bg-blue-100 rounded-xl flex-shrink-0 flex items-center justify-center">
+<iconify-icon icon="fluent-emoji:cat-face"></iconify-icon>
+</div>
+<div class="bg-[#B5D8EB] text-white p-4 rounded-3xl rounded-tr-none shadow-sm max-w-[80%]">
+<p class="text-sm">好的。在实习期间，我主要通过三个维度进行了优化：首先是资源压缩，使用 Vite 插件对图片进行了 WebP 转换；其次是代码分割，利用 React.lazy 实现了按需加载；最后是利用 Service Worker 做了静态资源的缓存...</p>
+</div>
+</div>
+<!-- AI 消息 -->
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 bg-pink-100 rounded-xl flex-shrink-0 flex items-center justify-center">
+<iconify-icon icon="fluent-emoji:rabbit-face"></iconify-icon>
+</div>
+<div class="bg-white p-4 rounded-3xl rounded-tl-none shadow-sm border border-pink-50 max-w-[80%]">
+<p class="text-sm">听起来很专业！那在 Service Worker 缓存策略上，你是如何处理版本更新和缓存失效问题的呢？这在实际业务中经常会遇到挑战。🌟</p>
+</div>
+</div>
+</div>
+<!-- 输入区 -->
+<div class="p-6 bg-white border-t border-pink-50">
+<div class="flex gap-4 items-center bg-gray-50 p-2 rounded-3xl">
+<input class="flex-grow bg-transparent outline-none px-4 text-sm" placeholder="在这里输入你的回答，或者点击右侧麦克风语音输入..." type="text"/>
+<button class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center text-[#FFB5C2] hover:bg-pink-200 transition-colors">
+<iconify-icon class="text-xl" icon="fluent-emoji:microphone"></iconify-icon>
+</button>
+<button class="bg-[#FFB5C2] text-white px-6 py-2 rounded-2xl font-bold bouncy">发送</button>
+</div>
+</div>
+</div>
+<!-- 右侧: 实时反馈 -->
+<div class="w-full lg:w-80 space-y-6">
+<div class="glass-card p-6 rounded-[40px]">
+<h4 class="font-bold mb-4 flex items-center gap-2">
+<iconify-icon class="text-pink-400" icon="fluent-emoji:bullseye"></iconify-icon> 实时表现评分
+                        </h4>
+<div class="flex justify-center mb-6">
+<div class="w-24 h-24 rounded-full border-8 border-pink-100 flex items-center justify-center">
+<span class="text-2xl font-bold text-[#FFB5C2]">A+</span>
+</div>
+</div>
+<div class="space-y-3">
+<div>
+<div class="flex justify-between text-[10px] mb-1">
+<span>表达清晰度</span>
+<span>92%</span>
+</div>
+<div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+<div class="w-[92%] h-full bg-pink-300"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[10px] mb-1">
+<span>技术深度</span>
+<span>85%</span>
+</div>
+<div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+<div class="w-[85%] h-full bg-blue-300"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-card p-6 rounded-[40px] bg-yellow-50/50">
+<h4 class="font-bold mb-4 flex items-center gap-2 text-yellow-600 text-sm">
+<iconify-icon icon="fluent-emoji:light-bulb"></iconify-icon> 实时小贴士
+                        </h4>
+<div class="space-y-4">
+<div class="p-3 bg-white rounded-2xl shadow-sm border border-yellow-100">
+<p class="text-[10px] font-bold text-yellow-600 mb-1">💡 亮点提醒</p>
+<p class="text-[10px] opacity-70">你刚才提到的“Service Worker”是加分项，可以再深入聊聊缓存更新策略。</p>
+</div>
+<div class="p-3 bg-white rounded-2xl shadow-sm border border-red-100">
+<p class="text-[10px] font-bold text-red-400 mb-1">⚠️ 扣分预警</p>
+<p class="text-[10px] opacity-70">语速稍微有点快哦，深呼吸，慢慢说，面试官会更喜欢稳重的你。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 6: 面试复盘 -->
+<section class="page-content space-y-8 page-fade-enter" id="page-review">
+<div class="max-w-5xl mx-auto space-y-8">
+<!-- 复盘报告头部 -->
+<div class="glass-card p-10 rounded-[40px] relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-pink-100 rounded-full -mr-32 -mt-32 opacity-30"></div>
+<div class="relative z-10 flex flex-col md:flex-row items-center gap-8">
+<div class="w-32 h-32 bg-white rounded-[40px] shadow-xl flex items-center justify-center border-4 border-pink-100">
+<iconify-icon class="text-6xl" icon="fluent-emoji:partying-face"></iconify-icon>
+</div>
+<div class="text-center md:text-left">
+<h2 class="text-3xl font-bold chiikawa-font mb-2">旺卡的巧克力工厂一面试后复盘报告</h2>
+<p class="text-sm opacity-60 mb-4">面试时间：2024-05-28 · 岗位：前端开发 · 综合评分：优秀</p>
+<div class="flex flex-wrap justify-center md:justify-start gap-4">
+<span class="px-4 py-1.5 bg-pink-100 text-[#FFB5C2] rounded-full text-xs font-bold">逻辑清晰</span>
+<span class="px-4 py-1.5 bg-blue-100 text-blue-400 rounded-full text-xs font-bold">基础扎实</span>
+<span class="px-4 py-1.5 bg-purple-100 text-purple-400 rounded-full text-xs font-bold">态度积极</span>
+</div>
+</div>
+<div class="flex-grow flex justify-center md:justify-end">
+<button class="bg-[#FFB5C2] text-white px-8 py-3 rounded-2xl font-bold bouncy shadow-lg">沉淀为个人面经 🐾</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- 能力雷达图 -->
+<div class="glass-card p-8 rounded-[40px]">
+<h4 class="font-bold mb-6 flex items-center gap-2">
+<iconify-icon class="text-pink-400" icon="fluent-emoji:chart-increasing"></iconify-icon> 面试表现多维分析
+                        </h4>
+<div _echarts_instance_="ec_1779972974530" class="w-full h-80" id="radar-chart" style="user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0);"><div style="position: relative; width: 428px; height: 320px; padding: 0px; margin: 0px; border-width: 0px;"><canvas data-zr-dom-id="zr_0" height="480" style="position: absolute; left: 0px; top: 0px; width: 428px; height: 320px; user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); padding: 0px; margin: 0px; border-width: 0px;" width="642"></canvas></div></div>
+</div>
+<!-- 改进清单 -->
+<div class="glass-card p-8 rounded-[40px]">
+<h4 class="font-bold mb-6 flex items-center gap-2">
+<iconify-icon class="text-blue-400" icon="fluent-emoji:clipboard"></iconify-icon> 下一轮冲刺改进清单
+                        </h4>
+<div class="space-y-4">
+<div class="flex items-center gap-4 p-4 bg-white rounded-3xl border border-gray-100 bouncy">
+<div class="w-10 h-10 bg-pink-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+<iconify-icon class="text-pink-400" icon="fluent-emoji:books"></iconify-icon>
+</div>
+<div>
+<p class="text-sm font-bold">深入学习 HTTP2/3 协议</p>
+<p class="text-[10px] opacity-50">二面面试官可能会深挖网络协议底层，建议重点复习头部压缩机制。</p>
+</div>
+</div>
+<div class="flex items-center gap-4 p-4 bg-white rounded-3xl border border-gray-100 bouncy">
+<div class="w-10 h-10 bg-blue-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+<iconify-icon class="text-blue-400" icon="fluent-emoji:desktop-computer"></iconify-icon>
+</div>
+<div>
+<p class="text-sm font-bold">手写 Promise.all 练习</p>
+<p class="text-[10px] opacity-50">你在一面中对异步处理的口述很棒，但手写代码时略显迟疑，需要多练练。</p>
+</div>
+</div>
+<div class="flex items-center gap-4 p-4 bg-white rounded-3xl border border-gray-100 bouncy">
+<div class="w-10 h-10 bg-purple-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+<iconify-icon class="text-purple-400" icon="fluent-emoji:speaking-head"></iconify-icon>
+</div>
+<div>
+<p class="text-sm font-bold">准备 1 个逆向提问问题</p>
+<p class="text-[10px] opacity-50">二面通常是 Leader 面，可以准备一些关于团队技术氛围或未来规划的问题。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 个人题库 -->
+<div class="glass-card p-8 rounded-[40px]">
+<h4 class="font-bold mb-6 flex items-center gap-2">
+<iconify-icon class="text-green-400" icon="fluent-emoji:bookmark-tabs"></iconify-icon> 沉淀的面试原题库
+                    </h4>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-xs opacity-40 border-b border-gray-100">
+<th class="pb-4 font-normal">面试题目</th>
+<th class="pb-4 font-normal">出现频率</th>
+<th class="pb-4 font-normal">我的掌握度</th>
+<th class="pb-4 font-normal">操作</th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="border-b border-gray-50">
+<td class="py-4 font-bold">讲讲 React 的渲染流程（Fiber）</td>
+<td class="py-4 text-xs">🔥🔥🔥</td>
+<td class="py-4">
+<div class="w-24 h-2 bg-green-100 rounded-full"><div class="w-[85%] h-full bg-green-400 rounded-full"></div></div>
+</td>
+<td class="py-4"><button class="text-blue-400 font-bold text-xs">查看解析</button></td>
+</tr>
+<tr class="border-b border-gray-50">
+<td class="py-4 font-bold">如何实现一个通用的深拷贝？</td>
+<td class="py-4 text-xs">🔥🔥</td>
+<td class="py-4">
+<div class="w-24 h-2 bg-yellow-100 rounded-full"><div class="w-[60%] h-full bg-yellow-400 rounded-full"></div></div>
+</td>
+<td class="py-4"><button class="text-blue-400 font-bold text-xs">查看解析</button></td>
+</tr>
+<tr>
+<td class="py-4 font-bold">你在实习中遇到的最大挑战是什么？</td>
+<td class="py-4 text-xs">🔥🔥🔥</td>
+<td class="py-4">
+<div class="w-24 h-2 bg-green-100 rounded-full"><div class="w-[95%] h-full bg-green-400 rounded-full"></div></div>
+</td>
+<td class="py-4"><button class="text-blue-400 font-bold text-xs">查看解析</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 7: 投递管理 -->
+<section class="page-content space-y-8 hidden" id="page-tracking">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-2xl font-bold chiikawa-font flex items-center gap-3">
+<iconify-icon class="text-3xl text-blue-400" icon="fluent-emoji:briefcase"></iconify-icon> 我的投递探险地图 🗺️
+                </h3>
+<button class="bg-[#FFB5C2] text-white px-6 py-3 rounded-2xl font-bold bouncy flex items-center gap-2 shadow-lg">
+<iconify-icon icon="fluent-emoji:plus"></iconify-icon> 新增投递项
+                </button>
+</div>
+<!-- 投递统计 -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+<div class="glass-card p-6 rounded-[32px] text-center border-b-4 border-blue-200">
+<p class="text-xs opacity-50 mb-1">已投递</p>
+<p class="text-2xl font-bold text-blue-400">24</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] text-center border-b-4 border-yellow-200">
+<p class="text-xs opacity-50 mb-1">笔面试中</p>
+<p class="text-2xl font-bold text-yellow-500">8</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] text-center border-b-4 border-green-200">
+<p class="text-xs opacity-50 mb-1">收到 Offer</p>
+<p class="text-2xl font-bold text-green-500">2</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] text-center border-b-4 border-pink-200">
+<p class="text-xs opacity-50 mb-1">暂时遗憾</p>
+<p class="text-2xl font-bold text-pink-400">5</p>
+</div>
+</div>
+<!-- 投递列表 -->
+<div class="glass-card rounded-[40px] overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-gray-50/50">
+<tr class="text-xs opacity-40">
+<th class="px-8 py-5 font-normal">公司与岗位</th>
+<th class="px-8 py-5 font-normal">当前状态</th>
+<th class="px-8 py-5 font-normal">投递渠道</th>
+<th class="px-8 py-5 font-normal">面试时间</th>
+<th class="px-8 py-5 font-normal">下一步动作</th>
+<th class="px-8 py-5 font-normal">操作</th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="border-b border-gray-50 hover:bg-pink-50/20 transition-colors">
+<td class="px-8 py-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-pink-100 rounded-xl flex items-center justify-center">
+<iconify-icon icon="fluent-emoji:rabbit-face"></iconify-icon>
+</div>
+<div>
+<p class="font-bold">字节跳动</p>
+<p class="text-[10px] opacity-40">前端开发工程师</p>
+</div>
+</div>
+</td>
+<td class="px-8 py-6">
+<span class="status-tag bg-yellow-100 text-yellow-600">二面中</span>
+</td>
+<td class="px-8 py-6 opacity-60">内推</td>
+<td class="px-8 py-6 opacity-60">05-30 14:00</td>
+<td class="px-8 py-6 font-bold text-pink-400">准备二面复习</td>
+<td class="px-8 py-6">
+<div class="flex gap-2">
+<button class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400 hover:text-pink-400 transition-colors">
+<iconify-icon icon="fluent-emoji:eye"></iconify-icon>
+</button>
+<button class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400 hover:text-blue-400 transition-colors">
+<iconify-icon icon="fluent-emoji:pencil"></iconify-icon>
+</button>
+</div>
+</td>
+</tr>
+<tr class="border-b border-gray-50 hover:bg-pink-50/20 transition-colors">
+<td class="px-8 py-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+<iconify-icon icon="fluent-emoji:cat-face"></iconify-icon>
+</div>
+<div>
+<p class="font-bold">阿里巴巴</p>
+<p class="text-[10px] opacity-40">前端开发工程师</p>
+</div>
+</div>
+</td>
+<td class="px-8 py-6">
+<span class="status-tag bg-green-100 text-green-600">已发 Offer</span>
+</td>
+<td class="px-8 py-6 opacity-60">官网投递</td>
+<td class="px-8 py-6 opacity-60">-</td>
+<td class="px-8 py-6 font-bold text-green-500">薪资谈判</td>
+<td class="px-8 py-6">
+<div class="flex gap-2">
+<button class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+<iconify-icon icon="fluent-emoji:eye"></iconify-icon>
+</button>
+<button class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+<iconify-icon icon="fluent-emoji:pencil"></iconify-icon>
+</button>
+</div>
+</td>
+</tr>
+<tr class="border-b border-gray-50 hover:bg-pink-50/20 transition-colors">
+<td class="px-8 py-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+<iconify-icon icon="fluent-emoji:dog-face"></iconify-icon>
+</div>
+<div>
+<p class="font-bold">腾讯</p>
+<p class="text-[10px] opacity-40">前端开发工程师</p>
+</div>
+</div>
+</td>
+<td class="px-8 py-6">
+<span class="status-tag bg-blue-100 text-blue-600">简历筛选</span>
+</td>
+<td class="px-8 py-6 opacity-60">Boss直聘</td>
+<td class="px-8 py-6 opacity-60">-</td>
+<td class="px-8 py-6 font-bold text-blue-400">等待反馈</td>
+<td class="px-8 py-6">
+<div class="flex gap-2">
+<button class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+<iconify-icon icon="fluent-emoji:eye"></iconify-icon>
+</button>
+<button class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+<iconify-icon icon="fluent-emoji:pencil"></iconify-icon>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- 页面 8: 生活成本评估 -->
+<section class="page-content space-y-8 hidden" id="page-living-cost">
+<div class="max-w-5xl mx-auto space-y-8">
+<!-- 顶部标题区 -->
+<div class="glass-card p-10 rounded-[40px] relative overflow-hidden bg-gradient-to-r from-pink-50 via-white to-blue-50">
+<div class="absolute top-0 right-0 w-40 h-40 bg-pink-100 rounded-full -mr-20 -mt-20 opacity-30"></div>
+<div class="absolute bottom-0 left-0 w-32 h-32 bg-blue-100 rounded-full -ml-16 -mb-16 opacity-30"></div>
+<div class="relative z-10">
+<h2 class="text-3xl font-bold chiikawa-font mb-4 flex items-center gap-3">
+<iconify-icon class="text-4xl" icon="fluent-emoji:money-bag"></iconify-icon> 生活成本评估
+<span class="text-2xl">🐰🐱🐻</span>
+</h2>
+<p class="text-base opacity-70">拿到 offer 不等于能顺利开始实习，明确真实的生活成本至关重要 🌟</p>
+</div>
+</div>
+<!-- 外出实习成本估算 -->
+<div class="glass-card p-8 rounded-[40px]">
+<h3 class="text-xl font-bold chiikawa-font mb-6 flex items-center gap-3">
+<iconify-icon class="text-2xl" icon="fluent-emoji:chart-increasing"></iconify-icon> 💰 外出实习成本估算
+</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-5">
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">城市选择 🏙️</label>
+<select class="w-full p-3 rounded-2xl border-2 border-pink-50 focus:border-pink-200 outline-none bg-white/50" id="city-select">
+<option value="beijing">北京</option>
+<option value="shanghai">上海</option>
+<option value="guangzhou">广州</option>
+<option value="shenzhen">深圳</option>
+<option value="hangzhou">杭州</option>
+<option value="chengdu">成都</option>
+</select>
+</div>
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">预估月薪（元）💵</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 focus:border-pink-200 outline-none bg-white/50" id="salary-input" placeholder="例如：8000" type="number"/>
+</div>
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">租房偏好 🏠</label>
+<div class="flex gap-3">
+<button class="flex-1 py-3 rounded-2xl border-2 border-pink-200 bg-pink-50 text-sm font-bold rent-prefix active" data-value="whole" onclick="selectRentPref(this)">整租 🏡</button>
+<button class="flex-1 py-3 rounded-2xl border-2 border-gray-100 text-sm font-bold rent-prefix" data-value="share" onclick="selectRentPref(this)">合租 🛌</button>
+<button class="flex-1 py-3 rounded-2xl border-2 border-gray-100 text-sm font-bold rent-prefix" data-value="apartment" onclick="selectRentPref(this)">公寓 🏢</button>
+</div>
+</div>
+<button class="w-full bg-gradient-to-r from-[#FFB5C2] to-[#C5A3FF] text-white py-4 rounded-2xl font-bold bouncy shadow-lg shadow-pink-100 flex items-center justify-center gap-2 text-lg" onclick="calcCost()">
+<iconify-icon class="text-2xl" icon="fluent-emoji:magic-wand"></iconify-icon> 开始估算
+</button>
+</div>
+<div class="glass-card p-6 rounded-[32px] bg-gradient-to-br from-pink-50 to-white" id="cost-result">
+<h4 class="font-bold mb-4 flex items-center gap-2 text-lg">
+<iconify-icon icon="fluent-emoji:spiral-notepad"></iconify-icon> 估算结果
+</h4>
+<div class="space-y-4" id="cost-detail">
+<div class="flex justify-between p-3 bg-white rounded-2xl">
+<span>🏠 押金（押一付三）</span>
+<span class="font-bold text-pink-400" id="cost-deposit">¥10,500</span>
+</div>
+<div class="flex justify-between p-3 bg-white rounded-2xl">
+<span>🏡 首月房租</span>
+<span class="font-bold text-blue-400" id="cost-rent">¥3,500</span>
+</div>
+<div class="flex justify-between p-3 bg-white rounded-2xl">
+<span>🚇 交通费/月</span>
+<span class="font-bold text-purple-400" id="cost-transport">¥200</span>
+</div>
+<div class="flex justify-between p-3 bg-white rounded-2xl">
+<span>🛒 生活用品成本</span>
+<span class="font-bold text-green-400" id="cost-supplies">¥500</span>
+</div>
+<div class="flex justify-between p-3 bg-white rounded-2xl">
+<span>📦 其他杂费</span>
+<span class="font-bold text-yellow-500" id="cost-other">¥300</span>
+</div>
+<div class="p-4 bg-pink-100 rounded-3xl mt-4">
+<div class="flex justify-between items-center">
+<span class="font-bold text-lg">💰 月度预算总计</span>
+<span class="text-3xl font-bold text-[#FFB5C2]" id="cost-total">¥15,000</span>
+</div>
+</div>
+<div class="p-4 bg-blue-50 rounded-3xl border-2 border-blue-100 mt-2">
+<div class="flex items-center gap-3">
+<iconify-icon class="text-2xl text-blue-400" icon="fluent-emoji:light-bulb"></iconify-icon>
+<p class="text-sm font-bold text-blue-600" id="cost-buffer">建议额外预留 ¥3,750 作为应急缓冲金哦 🐰</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 通勤模拟 -->
+<div class="glass-card p-8 rounded-[40px]">
+<h3 class="text-xl font-bold chiikawa-font mb-6 flex items-center gap-3">
+<iconify-icon class="text-2xl" icon="fluent-emoji:railway-car"></iconify-icon> 🚇 通勤模拟
+</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-5">
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">家庭地址 🏠</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 focus:border-pink-200 outline-none bg-white/50" id="home-addr" placeholder="例如：北京市朝阳区XX小区" type="text"/>
+</div>
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">公司地址 🏢</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 focus:border-pink-200 outline-none bg-white/50" id="company-addr" placeholder="例如：北京市海淀区中关村XX大厦" type="text"/>
+</div>
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">通勤方式 🚶</label>
+<div class="flex flex-wrap gap-2">
+<button class="px-4 py-2 rounded-2xl border-2 border-pink-200 bg-pink-50 text-sm font-bold commute-mode active" data-mode="walk" onclick="selectCommute(this)">步行 🚶</button>
+<button class="px-4 py-2 rounded-2xl border-2 border-gray-100 text-sm font-bold commute-mode" data-mode="bike" onclick="selectCommute(this)">骑行 🚲</button>
+<button class="px-4 py-2 rounded-2xl border-2 border-gray-100 text-sm font-bold commute-mode" data-mode="subway" onclick="selectCommute(this)">地铁 🚇</button>
+<button class="px-4 py-2 rounded-2xl border-2 border-gray-100 text-sm font-bold commute-mode" data-mode="mixed" onclick="selectCommute(this)">混合 🎯</button>
+</div>
+</div>
+<button class="w-full bg-gradient-to-r from-[#B5D8EB] to-[#C5A3FF] text-white py-4 rounded-2xl font-bold bouncy shadow-lg shadow-blue-100 flex items-center justify-center gap-2 text-lg" onclick="calcCommute()">
+<iconify-icon class="text-2xl" icon="fluent-emoji:rocket"></iconify-icon> 开始模拟
+</button>
+</div>
+<div class="glass-card p-6 rounded-[32px] bg-gradient-to-br from-blue-50 to-white" id="commute-result">
+<h4 class="font-bold mb-4 flex items-center gap-2 text-lg">
+<iconify-icon icon="fluent-emoji:world-map"></iconify-icon> 通勤结果
+</h4>
+<div class="space-y-3" id="commute-detail">
+<div class="flex items-center gap-3 p-3 bg-white rounded-2xl">
+<iconify-icon class="text-xl text-pink-400" icon="fluent-emoji:house"></iconify-icon>
+<span class="text-sm">家 → 地铁口：步行 <strong class="text-pink-400">5</strong> 分钟 🚶</span>
+</div>
+<div class="flex items-center gap-3 p-3 bg-white rounded-2xl">
+<iconify-icon class="text-xl text-blue-400" icon="fluent-emoji:railway-car"></iconify-icon>
+<span class="text-sm">地铁：<strong class="text-blue-400">25</strong> 分钟（有座位 ✅）🚇</span>
+</div>
+<div class="flex items-center gap-3 p-3 bg-white rounded-2xl">
+<iconify-icon class="text-xl text-purple-400" icon="fluent-emoji:office-building"></iconify-icon>
+<span class="text-sm">到站步行至工位：<strong class="text-purple-400">8</strong> 分钟 🚶</span>
+</div>
+<div class="p-4 bg-blue-100 rounded-3xl mt-4">
+<div class="flex justify-between items-center">
+<span class="font-bold text-lg">⏱️ 总耗时</span>
+<span class="text-3xl font-bold text-blue-500" id="commute-total">38 分钟</span>
+</div>
+</div>
+<div class="p-4 bg-green-50 rounded-3xl border-2 border-green-100 mt-2">
+<div class="flex items-center gap-3">
+<iconify-icon class="text-2xl text-green-400" icon="fluent-emoji:light-bulb"></iconify-icon>
+<p class="text-sm font-bold text-green-600" id="commute-tip">建议 08:30 前出门哦 🌟 选择骑行可节省约 12 分钟 🐱</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 租房区域建议 -->
+<div class="glass-card p-8 rounded-[40px]">
+<h3 class="text-xl font-bold chiikawa-font mb-6 flex items-center gap-3">
+<iconify-icon class="text-2xl" icon="fluent-emoji:house-with-garden"></iconify-icon> 🏡 租房区域建议
+</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="rent-area-cards">
+<div class="glass-card p-6 rounded-[32px] border-b-4 border-pink-200 bouncy">
+<div class="flex justify-between items-center mb-4">
+<h4 class="font-bold text-lg">望京区域 🌸</h4>
+<div class="flex">
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-200" icon="fluent-emoji:star"></iconify-icon>
+</div>
+</div>
+<div class="space-y-2 text-sm opacity-70">
+<p>💰 月租范围：<span class="font-bold text-pink-400">¥2,500 - ¥4,000</span></p>
+<p>🚇 通勤时间：<span class="font-bold text-blue-400">约 25 分钟</span></p>
+<p>🏪 周边配套：超市 🛒、餐饮 🍜、医院 🏥 齐全</p>
+</div>
+<p class="text-xs mt-4 text-pink-300 flex items-center gap-1"><iconify-icon icon="fluent-emoji:rabbit-face"></iconify-icon> 小兔推荐：性价比超高哦！</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] border-b-4 border-blue-200 bouncy">
+<div class="flex justify-between items-center mb-4">
+<h4 class="font-bold text-lg">回龙观区域 🐱</h4>
+<div class="flex">
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+</div>
+</div>
+<div class="space-y-2 text-sm opacity-70">
+<p>💰 月租范围：<span class="font-bold text-blue-400">¥1,800 - ¥3,000</span></p>
+<p>🚇 通勤时间：<span class="font-bold text-blue-400">约 35 分钟</span></p>
+<p>🏪 周边配套：大型商超 🛍️、美食街 🥟</p>
+</div>
+<p class="text-xs mt-4 text-blue-300 flex items-center gap-1"><iconify-icon icon="fluent-emoji:cat-face"></iconify-icon> 小猫推荐：预算友好！</p>
+</div>
+<div class="glass-card p-6 rounded-[32px] border-b-4 border-purple-200 bouncy">
+<div class="flex justify-between items-center mb-4">
+<h4 class="font-bold text-lg">西二旗区域 🐻</h4>
+<div class="flex">
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-400" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-200" icon="fluent-emoji:star"></iconify-icon>
+<iconify-icon class="text-yellow-200" icon="fluent-emoji:star"></iconify-icon>
+</div>
+</div>
+<div class="space-y-2 text-sm opacity-70">
+<p>💰 月租范围：<span class="font-bold text-purple-400">¥3,000 - ¥5,000</span></p>
+<p>🚇 通勤时间：<span class="font-bold text-blue-400">约 15 分钟</span></p>
+<p>🏪 周边配套：互联网园区 🏢、便利店 🏪</p>
+</div>
+<p class="text-xs mt-4 text-purple-300 flex items-center gap-1"><iconify-icon icon="fluent-emoji:bear"></iconify-icon> 小熊推荐：通勤王者！</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 9: 古人求职论坛 -->
+<section class="page-content space-y-8 hidden" id="page-ancient-forum">
+<div class="max-w-5xl mx-auto space-y-8">
+<!-- 顶部标题区 -->
+<div class="glass-card p-10 rounded-[40px] relative overflow-hidden bg-gradient-to-r from-yellow-50 via-white to-pink-50">
+<div class="absolute top-0 right-0 w-40 h-40 bg-yellow-100 rounded-full -mr-20 -mt-20 opacity-30"></div>
+<div class="absolute bottom-0 left-0 w-32 h-32 bg-pink-100 rounded-full -ml-16 -mb-16 opacity-30"></div>
+<div class="relative z-10">
+<h2 class="text-3xl font-bold chiikawa-font mb-4 flex items-center gap-3">
+<iconify-icon class="text-4xl" icon="fluent-emoji:scroll"></iconify-icon> 📜 古人求职论坛
+<span class="text-2xl">🐰📜🐱</span>
+</h2>
+<p class="text-base opacity-70">穿越时空的求职智慧，安抚你焦虑的小心灵 🌟</p>
+</div>
+</div>
+<!-- 每日打卡区 -->
+<!-- 热门帖子列表 -->
+<div class="space-y-6" id="post-list">
+<div class="glass-card p-6 rounded-[32px] bouncy border-l-8 border-pink-200">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 bg-pink-100 rounded-2xl flex items-center justify-center text-2xl">🐰</div>
+<div>
+<h4 class="font-bold">李太白求职</h4>
+<p class="text-[10px] opacity-40">2小时前发布</p>
+</div>
+</div>
+<h4 class="text-lg font-bold mb-2">论写诗和写简历的共同点 ✍️</h4>
+<p class="text-sm opacity-70 mb-4">我当年给皇帝写自荐信，跟你们今天写简历一个道理——要把亮点放在最前面！"床前明月光"这种名句也是改了十几稿才出来的，简历多改几版不丢人！</p>
+<div class="flex items-center gap-4 text-xs">
+<span class="px-3 py-1 bg-pink-50 text-pink-400 rounded-full font-bold">#面试经验</span>
+<span class="px-3 py-1 bg-blue-50 text-blue-400 rounded-full font-bold">#简历</span>
+<span class="flex items-center gap-1">❤️ <span class="font-bold">42</span></span>
+<span class="flex items-center gap-1">💬 <span class="font-bold">15</span></span>
+</div>
+</div>
+<div class="glass-card p-6 rounded-[32px] bouncy border-l-8 border-blue-200">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-2xl">🐱</div>
+<div>
+<h4 class="font-bold">苏东坡的面经</h4>
+<p class="text-[10px] opacity-40">5小时前发布</p>
+</div>
+</div>
+<h4 class="text-lg font-bold mb-2">被贬三次后我悟了 🍃</h4>
+<p class="text-sm opacity-70 mb-4">面试被拒不可怕，关键是要会复盘！乌台诗案后我写了《赤壁赋》，每次被拒都是一次沉淀。我总结了三个要点：保持乐观、持续学习、下一家更好！</p>
+<div class="flex items-center gap-4 text-xs">
+<span class="px-3 py-1 bg-pink-50 text-pink-400 rounded-full font-bold">#面经</span>
+<span class="px-3 py-1 bg-purple-50 text-purple-400 rounded-full font-bold">#心态</span>
+<span class="flex items-center gap-1">❤️ <span class="font-bold">68</span></span>
+<span class="flex items-center gap-1">💬 <span class="font-bold">23</span></span>
+</div>
+</div>
+<div class="glass-card p-6 rounded-[32px] bouncy border-l-8 border-purple-200">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-2xl">🐻</div>
+<div>
+<h4 class="font-bold">王维的offer</h4>
+<p class="text-[10px] opacity-40">昨天发布</p>
+</div>
+</div>
+<h4 class="text-lg font-bold mb-2">一面二面终面，我画了三幅画 🎨</h4>
+<p class="text-sm opacity-70 mb-4">作品集比什么都有说服力！我面试时带了三幅画，"行到水穷处，坐看云起时"——面试官看完直接给了终面机会。所以各位，作品集一定要打磨啊！</p>
+<div class="flex items-center gap-4 text-xs">
+<span class="px-3 py-1 bg-blue-50 text-blue-400 rounded-full font-bold">#面试经验</span>
+<span class="px-3 py-1 bg-green-50 text-green-400 rounded-full font-bold">#作品集</span>
+<span class="flex items-center gap-1">❤️ <span class="font-bold">55</span></span>
+<span class="flex items-center gap-1">💬 <span class="font-bold">19</span></span>
+</div>
+</div>
+<div class="glass-card p-6 rounded-[32px] bouncy border-l-8 border-green-200">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center text-2xl">🐾</div>
+<div>
+<h4 class="font-bold">迅哥(不想上班版)</h4>
+<p class="text-[10px] opacity-40">昨天发布</p>
+</div>
+</div>
+<h4 class="text-lg font-bold mb-2">那年我想要work life balance📝</h4>
+<p class="text-sm opacity-70 mb-4">我想此后只要能以工作赚得生活费，不受意外的气，又有一点自己玩玩的余暇，就可以算是万分幸福了。</p>
+<div class="flex items-center gap-4 text-xs">
+<span class="px-3 py-1 bg-yellow-50 text-yellow-500 rounded-full font-bold">#心态</span>
+<span class="px-3 py-1 bg-pink-50 text-pink-400 rounded-full font-bold">#躺平</span>
+<span class="flex items-center gap-1">❤️ <span class="font-bold">87</span></span>
+<span class="flex items-center gap-1">💬 <span class="font-bold">31</span></span>
+</div>
+</div>
+</div>
+<!-- 发帖模态框 -->
+<div class="fixed inset-0 flex items-center justify-center z-50 hidden" id="post-modal">
+<div class="absolute inset-0 bg-black/20 backdrop-blur-sm" onclick="hidePostModal()"></div>
+<div class="glass-card p-8 rounded-[40px] max-w-lg w-full mx-4 relative z-10">
+<h3 class="text-xl font-bold chiikawa-font mb-6 flex items-center gap-3">
+<iconify-icon icon="fluent-emoji:pen"></iconify-icon> 分享你的求职故事 📖
+</h3>
+<div class="space-y-4">
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">你的古人名字 🏮</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 outline-none bg-white/50" placeholder="例如：李白求职" type="text"/>
+</div>
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">帖子标题 📌</label>
+<input class="w-full p-3 rounded-2xl border-2 border-pink-50 outline-none bg-white/50" placeholder="用一句古风标题打动大家" type="text"/>
+</div>
+<div>
+<label class="text-sm font-bold mb-2 block ml-1">内容 📜</label>
+<textarea class="w-full h-32 p-3 rounded-2xl border-2 border-pink-50 outline-none bg-white/50 resize-none" placeholder="分享你的求职经历、感悟或面经..."></textarea>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-gray-100 py-3 rounded-2xl font-bold" onclick="hidePostModal()">取消</button>
+<button class="flex-1 bg-[#FFB5C2] text-white py-3 rounded-2xl font-bold bouncy" onclick="hidePostModal()">发布 ✨</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 页面 10: 多元收入探索 -->
+<section class="page-content space-y-8 hidden" id="page-income">
+<div class="max-w-5xl mx-auto space-y-8">
+<!-- 顶部标题区 -->
+<div class="glass-card p-10 rounded-[40px] relative overflow-hidden bg-gradient-to-r from-purple-50 via-white to-green-50">
+<div class="absolute top-0 right-0 w-40 h-40 bg-purple-100 rounded-full -mr-20 -mt-20 opacity-30"></div>
+<div class="absolute bottom-0 left-0 w-32 h-32 bg-green-100 rounded-full -ml-16 -mb-16 opacity-30"></div>
+<div class="relative z-10">
+<h2 class="text-3xl font-bold chiikawa-font mb-4 flex items-center gap-3">
+<iconify-icon class="text-4xl" icon="fluent-emoji:rainbow"></iconify-icon>多元收入探索
+<span class="text-2xl mb-setting-empty">🌟🐰🌈</span>
+</h2>
+<p class="text-base opacity-70">工作不是钱的唯一来源，也不是生存的唯一方式 🌟</p>
+</div>
+</div>
+<!-- 栏目目标说明卡片 -->
+<div class="glass-card p-8 rounded-[40px] border-l-8 border-[#C5A3FF] bg-gradient-to-r from-purple-50 to-white">
+<h3 class="text-xl font-bold chiikawa-font mb-6 flex items-center gap-3">
+<iconify-icon class="text-2xl text-purple-400" icon="fluent-emoji:bullseye"></iconify-icon>栏目目标
+</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="flex items-start gap-3 p-4 bg-white rounded-3xl shadow-sm">
+<iconify-icon class="text-2xl text-pink-400 flex-shrink-0" icon="fluent-emoji:money-bag"></iconify-icon>
+<p class="text-sm">帮用户找到适合自己的<span class="font-bold text-pink-400">"非工作收入路径"</span></p>
+</div>
+<div class="flex items-start gap-3 p-4 bg-white rounded-3xl shadow-sm">
+<iconify-icon class="text-2xl text-blue-400 flex-shrink-0" icon="fluent-emoji:clipboard"></iconify-icon>
+<p class="text-sm">提供可执行的 <span class="font-bold text-blue-400">3-5 天行动清单</span></p>
+</div>
+<div class="flex items-start gap-3 p-4 bg-white rounded-3xl shadow-sm">
+<iconify-icon class="text-2xl text-yellow-400 flex-shrink-0" icon="fluent-emoji:warning"></iconify-icon>
+<p class="text-sm">告诉用户<span class="font-bold text-yellow-500">门槛、风险与适配人群</span></p>
+</div>
+<div class="flex items-start gap-3 p-4 bg-white rounded-3xl shadow-sm">
+<iconify-icon class="text-2xl text-green-400 flex-shrink-0" icon="fluent-emoji:link"></iconify-icon>
+<p class="text-sm"> 与求职形成联动：作品可作为<span class="font-bold text-green-400">简历/作品集素材</span>或能力证明</p>
+</div>
+</div>
+</div>
+<!-- 可选路径列表 -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- 卡片1：AI 网文创作 -->
+<div class="glass-card p-8 rounded-[40px] border-b-4 border-pink-200 bouncy">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-16 h-16 bg-pink-100 rounded-3xl flex items-center justify-center text-3xl">✍️</div>
+<div>
+<h3 class="text-xl font-bold">AI 网文创作</h3>
+<p class="text-xs opacity-50">最低落地要求：1 份大纲 + 1 个章节内容</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="p-4 bg-gradient-to-r from-pink-50 to-white rounded-3xl">
+<h4 class="font-bold text-sm mb-3 flex items-center gap-2"><iconify-icon icon="fluent-emoji:spiral-calendar"></iconify-icon> 三日行动清单 📋</h4>
+<div class="space-y-2">
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-pink-100 rounded-xl flex items-center justify-center text-xs font-bold text-pink-400">1</span>第 1 天：确定题材与人物 🎭</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-blue-100 rounded-xl flex items-center justify-center text-xs font-bold text-blue-400">2</span>第 2 天：规划章节 📑</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center text-xs font-bold text-green-400">3</span>第 3 天：发布作品并收集反馈 📊</div>
+</div>
+</div>
+<div class="flex items-center gap-2 p-3 bg-yellow-50 rounded-2xl text-sm">
+<iconify-icon class="text-yellow-500" icon="fluent-emoji:warning"></iconify-icon>
+<span class="font-bold text-yellow-600">风险提示：</span><span class="text-xs opacity-70">内容同质化、平台规则限制</span>
+</div>
+<div class="p-3 bg-green-50 rounded-2xl">
+<p class="text-xs font-bold text-green-600 mb-1">🎯 对标岗位能力：</p>
+<p class="text-xs opacity-70">AI 工具使用能力、产品思维、内容运营经验</p>
+</div>
+<button class="w-full bg-gradient-to-r from-pink-100 to-pink-50 text-pink-500 py-3 rounded-2xl font-bold text-sm bouncy border border-pink-200" onclick="alert('🎯 可转化简历能力点：\n• AI 工具使用能力 → 技术岗位加分项\n• 产品思维 → 产品/运营岗位核心能力\n• 内容运营经验 → 新媒体运营方向\n🐾 在简历中可描述为：「主导AI辅助内容创作项目，产出万字级别连载内容」')">🎯 对标岗位能力</button>
+</div>
+</div>
+<!-- 卡片2：AI 漫画创作 -->
+<div class="glass-card p-8 rounded-[40px] border-b-4 border-blue-200 bouncy">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-16 h-16 bg-blue-100 rounded-3xl flex items-center justify-center text-3xl">🎨</div>
+<div>
+<h3 class="text-xl font-bold">AI 漫画创作</h3>
+<p class="text-xs opacity-50">最低落地要求：分镜脚本 + AI 线稿</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="p-4 bg-gradient-to-r from-blue-50 to-white rounded-3xl">
+<h4 class="font-bold text-sm mb-3 flex items-center gap-2"><iconify-icon icon="fluent-emoji:spiral-calendar"></iconify-icon> 三日行动清单 📋</h4>
+<div class="space-y-2">
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-pink-100 rounded-xl flex items-center justify-center text-xs font-bold text-pink-400">1</span>第 1 天：搭建世界观 🌍</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-blue-100 rounded-xl flex items-center justify-center text-xs font-bold text-blue-400">2</span>第 2 天：撰写剧本 📝</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center text-xs font-bold text-green-400">3</span>第 3 天：生成画面并后期处理 🖼️</div>
+</div>
+</div>
+<div class="flex items-center gap-2 p-3 bg-yellow-50 rounded-2xl text-sm">
+<iconify-icon class="text-yellow-500" icon="fluent-emoji:warning"></iconify-icon>
+<span class="font-bold text-yellow-600">风险提示：</span><span class="text-xs opacity-70">版权问题、内容风格难以统一</span>
+</div>
+<div class="p-3 bg-green-50 rounded-2xl">
+<p class="text-xs font-bold text-green-600 mb-1">🎯 对标岗位能力：</p>
+<p class="text-xs opacity-70">视觉设计能力、创意策划经验</p>
+</div>
+<button class="w-full bg-gradient-to-r from-blue-100 to-blue-50 text-blue-500 py-3 rounded-2xl font-bold text-sm bouncy border border-blue-200" onclick="alert('🎯 可转化简历能力点：\n• 视觉设计能力 → UI/UX设计岗位\n• 创意策划经验 → 广告/市场营销岗位\n• AI工具应用 → 技术岗位加分项\n🐾 在简历中可描述为：「使用AI工具完成系列漫画创作，展现完整创作链路」')">🎯 对标岗位能力</button>
+</div>
+</div>
+<!-- 卡片3：自由职业接稿 -->
+<div class="glass-card p-8 rounded-[40px] border-b-4 border-purple-200 bouncy">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-16 h-16 bg-purple-100 rounded-3xl flex items-center justify-center text-3xl">💼</div>
+<div>
+<h3 class="text-xl font-bold">自由职业接稿</h3>
+<p class="text-xs opacity-50">最低落地要求：个人作品集 + 接单平台账号</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="p-4 bg-gradient-to-r from-purple-50 to-white rounded-3xl">
+<h4 class="font-bold text-sm mb-3 flex items-center gap-2"><iconify-icon icon="fluent-emoji:spiral-calendar"></iconify-icon> 三日行动清单 📋</h4>
+<div class="space-y-2">
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-pink-100 rounded-xl flex items-center justify-center text-xs font-bold text-pink-400">1</span>第 1 天：整理作品集 📁</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-blue-100 rounded-xl flex items-center justify-center text-xs font-bold text-blue-400">2</span>第 2 天：注册平台并完善资料 📝</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center text-xs font-bold text-green-400">3</span>第 3 天：投递首批 5 个稿件 📨</div>
+</div>
+</div>
+<div class="flex items-center gap-2 p-3 bg-yellow-50 rounded-2xl text-sm">
+<iconify-icon class="text-yellow-500" icon="fluent-emoji:warning"></iconify-icon>
+<span class="font-bold text-yellow-600">风险提示：</span><span class="text-xs opacity-70">收入不稳定、需要持续维护</span>
+</div>
+<div class="p-3 bg-green-50 rounded-2xl">
+<p class="text-xs font-bold text-green-600 mb-1">🎯 对标岗位能力：</p>
+<p class="text-xs opacity-70">项目管理能力、客户沟通经验</p>
+</div>
+<button class="w-full bg-gradient-to-r from-purple-100 to-purple-50 text-purple-500 py-3 rounded-2xl font-bold text-sm bouncy border border-purple-200" onclick="alert('🎯 可转化简历能力点：\n• 项目管理能力 → 管理岗/PM岗位\n• 客户沟通经验 → 销售/客户成功岗位\n• 独立交付能力 → 任何岗位都加分\n🐾 在简历中可描述为：「独立管理多个自由职业项目，100%按时交付率」')">🎯 对标岗位能力</button>
+</div>
+</div>
+<!-- 卡片4：视频内容创作 -->
+<div class="glass-card p-8 rounded-[40px] border-b-4 border-green-200 bouncy">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-16 h-16 bg-green-100 rounded-3xl flex items-center justify-center text-3xl">🎬</div>
+<div>
+<h3 class="text-xl font-bold">视频内容创作</h3>
+<p class="text-xs opacity-50">最低落地要求：脚本 + 1 条短视频</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="p-4 bg-gradient-to-r from-green-50 to-white rounded-3xl">
+<h4 class="font-bold text-sm mb-3 flex items-center gap-2"><iconify-icon icon="fluent-emoji:spiral-calendar"></iconify-icon> 三日行动清单 📋</h4>
+<div class="space-y-2">
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-pink-100 rounded-xl flex items-center justify-center text-xs font-bold text-pink-400">1</span>第 1 天：确定选题和脚本 📋</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-blue-100 rounded-xl flex items-center justify-center text-xs font-bold text-blue-400">2</span>第 2 天：拍摄并剪辑 🎥</div>
+<div class="flex items-center gap-2 text-sm"><span class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center text-xs font-bold text-green-400">3</span>第 3 天：发布并运营 📱</div>
+</div>
+</div>
+<div class="flex items-center gap-2 p-3 bg-yellow-50 rounded-2xl text-sm">
+<iconify-icon class="text-yellow-500" icon="fluent-emoji:warning"></iconify-icon>
+<span class="font-bold text-yellow-600">风险提示：</span><span class="text-xs opacity-70">内容竞争激烈、需要持续产出</span>
+</div>
+<div class="p-3 bg-green-50 rounded-2xl">
+<p class="text-xs font-bold text-green-600 mb-1">🎯 对标岗位能力：</p>
+<p class="text-xs opacity-70">新媒体运营经验、内容策划能力</p>
+</div>
+<button class="w-full bg-gradient-to-r from-green-100 to-green-50 text-green-500 py-3 rounded-2xl font-bold text-sm bouncy border border-green-200" onclick="alert('🎯 可转化简历能力点：\n• 新媒体运营经验 → 运营/市场岗位\n• 内容策划能力 → 产品/品牌岗位\n• 视频剪辑技能 → 设计/多媒体岗位\n🐾 在简历中可描述为：「独立完成短视频策划、拍摄、剪辑全流程，单条播放量10w+」')">🎯 对标岗位能力</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 底部装饰 -->
+<footer class="p-6 text-center opacity-40 text-xs mt-auto">
+<p>© 2026 Offer Mate - 让每一次求职都像探险一样有趣 🐾</p>
+<div class="mt-2 flex justify-center gap-4">
+<iconify-icon icon="fluent-emoji:blossom"></iconify-icon>
+<iconify-icon icon="fluent-emoji:sparkles"></iconify-icon>
+<iconify-icon icon="fluent-emoji:cherry-blossom"></iconify-icon>
+</div>
+</footer>
+<script>
+        // 页面切换逻辑
+        function switchPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('page-fade-enter');
+            });
+
+            // 显示目标页面
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                targetPage.classList.add('page-fade-enter');
+            }
+
+            // 更新导航栏状态
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            const activeNav = document.getElementById('nav-' + pageId);
+            if (activeNav) activeNav.classList.add('active');
+
+            // 如果是首页，重新渲染图表
+            if (pageId === 'dashboard') {
+                setTimeout(initProgressChart, 100);
+            }
+            // 如果是复盘页，渲染雷达图
+            if (pageId === 'review') {
+                setTimeout(initRadarChart, 100);
+            }
+
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 初始化进度图表
+        function initProgressChart() {
+            const chartDom = document.getElementById('progress-chart');
+            if (!chartDom) return;
+            const myChart = echarts.init(chartDom);
+            const option = {
+                series: [{
+                    type: 'gauge',
+                    startAngle: 180,
+                    endAngle: 0,
+                    min: 0,
+                    max: 100,
+                    splitNumber: 5,
+                    itemStyle: {
+                        color: '#FFB5C2',
+                        shadowColor: 'rgba(255, 181, 194, 0.45)',
+                        shadowBlur: 10,
+                        shadowOffsetX: 2,
+                        shadowOffsetY: 2
+                    },
+                    progress: {
+                        show: true,
+                        roundCap: true,
+                        width: 18
+                    },
+                    pointer: { show: false },
+                    axisLine: {
+                        roundCap: true,
+                        lineStyle: { width: 18, color: [[1, '#FFF5F7']] }
+                    },
+                    axisTick: { show: false },
+                    splitLine: { show: false },
+                    axisLabel: { show: false },
+                    title: { show: false },
+                    detail: {
+                        valueAnimation: true,
+                        width: '60%',
+                        lineHeight: 40,
+                        borderRadius: 8,
+                        offsetCenter: [0, '-15%'],
+                        fontSize: 32,
+                        fontWeight: 'bolder',
+                        formatter: '{value}%',
+                        color: '#FFB5C2'
+                    },
+                    data: [{ value: 68 }]
+                }]
+            };
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        // 初始化复盘雷达图
+        function initRadarChart() {
+            const chartDom = document.getElementById('radar-chart');
+            if (!chartDom) return;
+            const myChart = echarts.init(chartDom);
+            const option = {
+                radar: {
+                    indicator: [
+                        { name: '技术深度', max: 100 },
+                        { name: '表达清晰度', max: 100 },
+                        { name: '逻辑思维', max: 100 },
+                        { name: '项目真实度', max: 100 },
+                        { name: '抗压能力', max: 100 },
+                        { name: '岗位匹配度', max: 100 }
+                    ],
+                    splitArea: {
+                        areaStyle: {
+                            color: ['#FFF5F7', '#FFFFFF'],
+                            shadowColor: 'rgba(0, 0, 0, 0.05)',
+                            shadowBlur: 10
+                        }
+                    },
+                    axisLine: { lineStyle: { color: '#FFB5C2' } },
+                    splitLine: { lineStyle: { color: '#FFB5C2' } }
+                },
+                series: [{
+                    name: '面试表现',
+                    type: 'radar',
+                    data: [{
+                        value: [85, 92, 88, 95, 80, 82],
+                        name: '本次面试',
+                        itemStyle: { color: '#FFB5C2' },
+                        areaStyle: { color: 'rgba(255, 181, 194, 0.5)' }
+                    }]
+                }]
+            };
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        // 生活成本 - 租房偏好选择
+        function selectRentPref(el) {
+            document.querySelectorAll('.rent-prefix').forEach(b => {
+                b.classList.remove('active', 'bg-pink-50', 'border-pink-200');
+                b.classList.add('border-gray-100');
+            });
+            el.classList.add('active', 'bg-pink-50', 'border-pink-200');
+            el.classList.remove('border-gray-100');
+        }
+
+        // 生活成本 - 计算
+        function calcCost() {
+            const city = document.getElementById('city-select').value;
+            const salary = parseInt(document.getElementById('salary-input').value) || 8000;
+            const rentMap = { beijing: 3500, shanghai: 3500, guangzhou: 2500, shenzhen: 3000, hangzhou: 2800, chengdu: 2000 };
+            const transportMap = { beijing: 200, shanghai: 200, guangzhou: 150, shenzhen: 180, hangzhou: 120, chengdu: 100 };
+            const rent = rentMap[city] || 2800;
+            const deposit = rent * 3;
+            const transport = transportMap[city] || 150;
+            const supplies = 500;
+            const other = 300;
+            const total = deposit + rent + transport + supplies + other;
+            const buffer = Math.round(total * 0.25);
+
+            document.getElementById('cost-deposit').textContent = '¥' + deposit.toLocaleString();
+            document.getElementById('cost-rent').textContent = '¥' + rent.toLocaleString();
+            document.getElementById('cost-transport').textContent = '¥' + transport.toLocaleString();
+            document.getElementById('cost-supplies').textContent = '¥' + supplies.toLocaleString();
+            document.getElementById('cost-other').textContent = '¥' + other.toLocaleString();
+            document.getElementById('cost-total').textContent = '¥' + total.toLocaleString();
+            document.getElementById('cost-buffer').textContent = '建议额外预留 ¥' + buffer.toLocaleString() + ' 作为应急缓冲金哦 🐰';
+
+            // 滚动到结果区
+            document.getElementById('cost-result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 通勤 - 方式选择
+        function selectCommute(el) {
+            document.querySelectorAll('.commute-mode').forEach(b => {
+                b.classList.remove('active', 'bg-pink-50', 'border-pink-200');
+                b.classList.add('border-gray-100');
+            });
+            el.classList.add('active', 'bg-pink-50', 'border-pink-200');
+            el.classList.remove('border-gray-100');
+        }
+
+        // 通勤 - 模拟计算
+        function calcCommute() {
+            const modeEl = document.querySelector('.commute-mode.active');
+            const mode = modeEl ? modeEl.dataset.mode : 'subway';
+            let walk1, metro, walk2, total, tip;
+
+            switch(mode) {
+                case 'walk':
+                    walk1 = 0; metro = 0; walk2 = 0; total = 45;
+                    tip = '全程步行约 45 分钟，建议 08:15 前出门哦 🚶 天气不好时考虑换乘 🐱';
+                    break;
+                case 'bike':
+                    walk1 = 0; metro = 0; walk2 = 0; total = 25;
+                    tip = '骑行约 25 分钟，建议 08:35 前出门哦 🚲 记得戴好头盔和安全装备 🐻';
+                    break;
+                case 'mixed':
+                    walk1 = 3; metro = 20; walk2 = 5; total = 28;
+                    tip = '混合通勤约 28 分钟，建议 08:30 前出门哦 🎯 灵活组合最省时 🌟';
+                    break;
+                default: // subway
+                    walk1 = 5; metro = 25; walk2 = 8; total = 38;
+                    tip = '建议 08:30 前出门哦 🌟 选择骑行可节省约 12 分钟 🐱';
+            }
+
+            document.getElementById('commute-total').textContent = total + ' 分钟';
+            document.getElementById('commute-tip').textContent = tip;
+
+            document.getElementById('commute-detail').innerHTML = `
+                <div class="flex items-center gap-3 p-3 bg-white rounded-2xl">
+                    <iconify-icon class="text-xl text-pink-400" icon="fluent-emoji:house"></iconify-icon>
+                    <span class="text-sm">家 → 地铁口：步行 <strong class="text-pink-400">${walk1}</strong> 分钟 🚶</span>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-white rounded-2xl">
+                    <iconify-icon class="text-xl text-blue-400" icon="fluent-emoji:railway-car"></iconify-icon>
+                    <span class="text-sm">地铁：<strong class="text-blue-400">${metro}</strong> 分钟（有座位 ✅）🚇</span>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-white rounded-2xl">
+                    <iconify-icon class="text-xl text-purple-400" icon="fluent-emoji:office-building"></iconify-icon>
+                    <span class="text-sm">到站步行至工位：<strong class="text-purple-400">${walk2}</strong> 分钟 🚶</span>
+                </div>
+                <div class="p-4 bg-blue-100 rounded-3xl mt-4">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-lg">⏱️ 总耗时</span>
+                        <span class="text-3xl font-bold text-blue-500">${total} 分钟</span>
+                    </div>
+                </div>
+                <div class="p-4 bg-green-50 rounded-3xl border-2 border-green-100 mt-2">
+                    <div class="flex items-center gap-3">
+                        <iconify-icon class="text-2xl text-green-400" icon="fluent-emoji:light-bulb"></iconify-icon>
+                        <p class="text-sm font-bold text-green-600">${tip}</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('commute-result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 论坛 - 发帖模态框
+        function showPostModal() {
+            document.getElementById('post-modal').classList.remove('hidden');
+        }
+        function hidePostModal() {
+            document.getElementById('post-modal').classList.add('hidden');
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initProgressChart();
+            // 默认计算一次成本演示
+            setTimeout(calcCost, 500);
+        });
+    </script>
+</body></html>
